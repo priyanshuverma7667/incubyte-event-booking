@@ -33,3 +33,50 @@ describe('POST /api/auth/register', () => {
     expect(response.statusCode).toBe(409);
   });
 });
+
+describe('POST /api/auth/login', () => {
+  beforeAll(async () => {
+    await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Login User',
+        email: 'login@example.com',
+        password: 'Password123!'
+      });
+  });
+
+  it('should login with valid credentials and return a JWT token', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: 'login@example.com',
+        password: 'Password123!'
+      });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.token).toBeDefined();
+    expect(response.body.user.email).toBe('login@example.com');
+  });
+
+  it('should reject an incorrect password', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: 'login@example.com',
+        password: 'WrongPassword123!'
+      });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it('should reject an unregistered email', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: 'unknown@example.com',
+        password: 'Password123!'
+      });
+
+    expect(response.statusCode).toBe(401);
+  });
+});
